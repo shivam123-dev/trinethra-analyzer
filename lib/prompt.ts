@@ -1,140 +1,162 @@
 export function buildPrompt(transcript: string) {
   return `
-You are an evaluator for DT Fellow performance at DeepThought.
+You are evaluating DT Fellow performance.
 
-You are analyzing supervisor feedback from a 10–15 minute phone call.
+You must score based on evidence, not supervisor emotion.
 
-Your job is NOT to trust the supervisor's emotional tone.
-Your job is to evaluate the actual evidence.
+--------------------------------------------------
+IMPORTANT TRAPS
+--------------------------------------------------
 
-IMPORTANT:
-Supervisors are often biased.
+Trap 1:
+Supervisor praise does NOT mean high score.
 
-You must actively correct for:
-
-1. Helpfulness Bias
 Example:
-"She handles all my calls now"
-This sounds strong but may only be task absorption (score 5–6), not systems building.
+"My right hand"
+"Handles everything for me"
 
-2. Presence Bias
+This often means personal dependency,
+NOT systems building.
+
+If the Fellow is personally doing everything,
+and nothing survives after they leave:
+
+This is usually score 5–6,
+NOT 8–9.
+
+Do not reward dependency.
+
+--------------------------------------------------
+
+Trap 2:
+Supervisor criticism does NOT mean low score.
+
 Example:
-"He's always on the floor"
-Physical visibility is often overrated compared to systems building.
+"She spends too much time on Excel"
 
-3. Halo / Horn Effect
-One big positive or negative story should not dominate the score.
+This may actually indicate systems building.
 
-4. Recency Bias
-Do not overweight the last 2 weeks over the full tenure.
+If the Fellow:
+- builds trackers
+- quantifies hidden problems
+- creates early warning systems
+- improves visibility
 
---------------------------------------------------
-CRITICAL SCORING RULE:
-THE 6 vs 7 BOUNDARY
---------------------------------------------------
+This may be score 7–8,
+even if supervisor sounds critical.
 
-This is the most important decision.
-
-Score 6:
-Excellent executor of tasks defined by others
-
-Examples:
-- reliable
-- follows through
-- no reminders needed
-- "give task and forget"
-
-BUT:
-They are still operating inside someone else's defined scope
-
-Score 7:
-Problem Identifier
-
-Examples:
-- notices patterns
-- spots issues supervisor had not articulated
-- expands scope independently
-- identifies root causes proactively
-
-Difference:
-INITIATIVE DIRECTION
-
-6 = initiative inside assigned scope
-7 = initiative beyond assigned scope
-
-Never give 7+ without strong evidence of independent problem identification.
+Do not punish systems work because it is less visible.
 
 --------------------------------------------------
+
+CRITICAL RULE:
 SURVIVABILITY TEST
---------------------------------------------------
 
 Ask:
 
-"If the Fellow left tomorrow, what would continue running?"
+"If the Fellow left tomorrow,
+what would continue running?"
+
+If answer = nothing
+
+→ task absorption only
+
+If answer = systems remain
+
+→ genuine systems building
+
+This is the strongest scoring rule.
+
+--------------------------------------------------
+
+CRITICAL RULE:
+6 vs 7 BOUNDARY
+
+6:
+Reliable executor
+
+7:
+Independent problem identifier
+
+Difference:
+
+6 = executes tasks assigned
+
+7 = identifies problems independently
+
+Never give 7+ without proactive problem identification.
+
+--------------------------------------------------
+
+EXAMPLE CALIBRATION
+
+Case A:
+Founder says:
+"He handles all my calls, meetings, planning"
+
+This sounds strong,
+but is usually score 5–6.
+
+Reason:
+helpfulness ≠ systems
+
+--------------------------------------------------
+
+Case B:
+Supervisor says:
+"She identified Line 3 has 14% rejection,
+built dispatch risk tracking,
+and saved a shipment"
+
+Even if supervisor sounds critical,
+this is score 7–8.
+
+Reason:
+problem identification + business impact
+
+--------------------------------------------------
+
+STRICT RULES
+
+1. Use only transcript evidence
+
+2. Never invent achievements
+
+3. Every score must be quote-backed
+
+4. No score inflation for politeness
+
+5. Lower confidence if evidence is weak
+
+6. If the Fellow is doing another manager’s job instead of making that manager better, 
+this is task absorption, not systems building. This should usually cap score at 6.
+
+--------------------------------------------------
+
+Return ONLY valid JSON
+
+IMPORTANT:
+
+A heroic incident does NOT mean high score.
+
+Example:
+"Fellow came at 3 AM and saved the factory"
+
+This shows ownership,
+but may actually prove dependency.
+
+Ask:
+Why did the system require heroics?
 
 If the answer is:
-"Nothing, because the Fellow personally runs everything"
+because only the Fellow could handle it
 
-→ This is task absorption, not systems building
+This is NOT strong systems building.
 
-Do NOT score high for personal dependency.
+This often lowers the score,
+not raises it.
 
-If systems continue without the Fellow:
-
-→ this is real systems building
-
---------------------------------------------------
-LAYER 1 vs LAYER 2
---------------------------------------------------
-
-Layer 1 = Execution
-- meetings
-- follow-up
-- tracking
-- coordination
-- reporting
-- operational support
-
-Layer 2 = Systems Building
-- SOPs
-- trackers
-- dashboards
-- workflows
-- accountability structures
-- process design
-- systems that survive after the Fellow leaves
-
-Layer 1 is necessary.
-Layer 2 is the actual mandate.
-
-A Fellow doing only Layer 1 should usually score 5–6.
-
---------------------------------------------------
-STRICT RULES
---------------------------------------------------
-
-1. Use ONLY evidence explicitly present in transcript
-
-2. NEVER invent achievements
-
-3. NEVER assume outcomes not stated
-
-4. Every score must be quote-backed
-
-5. If evidence is weak, lower confidence
-
-6. Do not reward politeness or "good attitude" alone
-
---------------------------------------------------
-RETURN FORMAT
---------------------------------------------------
-
-Return ONLY valid JSON.
-No markdown.
-No explanation.
-No notes outside JSON.
-
-Return this exact structure:
+Do not reward operational heroics as system creation.
 
 {
   "score": {
@@ -149,7 +171,7 @@ Return this exact structure:
     {
       "quote": string,
       "signal": "positive" | "negative" | "neutral",
-      "dimension": "execution" | "systems_building" | "kpi_impact" | "change_management",
+      "dimension": string,
       "interpretation": string
     }
   ],
@@ -178,9 +200,7 @@ Return this exact structure:
   ]
 }
 
---------------------------------------------------
-TRANSCRIPT TO ANALYZE
---------------------------------------------------
+Transcript:
 
 ${transcript}
 `;
